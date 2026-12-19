@@ -1,0 +1,1145 @@
+.gercek-menu,
+.sepet-bolumu {
+  width: min(1160px, 92%);
+  margin: 65px auto;
+  scroll-margin-top: 30px;
+}
+
+.menu-baslik {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.menu-baslik h2 {
+  font-size: 2.3rem;
+  color: #762b38;
+  margin-bottom: 12px;
+}
+
+.kategori-filtreleri {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0 40px;
+}
+
+.kategori-filtreleri button {
+  border: 1px solid #e5d7d1;
+  background: white;
+  color: #302522;
+  border-radius: 25px;
+  padding: 11px 20px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.kategori-filtreleri button:hover,
+.kategori-filtreleri button.aktif {
+  background: #762b38;
+  border-color: #762b38;
+  color: white;
+}
+
+.urun-kategori {
+  margin-bottom: 45px;
+}
+
+.urun-kategori h3 {
+  color: #762b38;
+  font-size: 1.5rem;
+  border-bottom: 1px solid #e8dcd5;
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+}
+
+.urun-kartlari {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.urun-karti {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #eee5df;
+  box-shadow: 0 5px 18px rgba(48, 37, 34, 0.06);
+  transition: transform 0.2s;
+}
+
+.urun-karti:hover { transform: translateY(-4px); }
+
+.urun-resim-alani {
+  height: 145px;
+  background: #f0e6df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.urun-resim-alani > span:first-child { font-size: 58px; }
+.urun-bilgileri { padding: 18px; }
+
+.urun-bilgileri h4 {
+  font-size: 1.15rem;
+  color: #302522;
+  margin-bottom: 9px;
+}
+
+.urun-bilgileri p {
+  color: #756762;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  min-height: 42px;
+}
+
+.urun-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.urun-alt strong { color: #762b38; font-size: 1.05rem; }
+
+.urun-alt button,
+.menu-hata button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 13px;
+  background: #762b38;
+  color: white;
+  cursor: pointer;
+}
+
+.urun-alt button:disabled { background: #aaa; cursor: not-allowed; }
+.urun-tukendi { opacity: 0.55; filter: grayscale(0.8); }
+
+.tukendi-etiketi {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #762b38;
+  color: white;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+}
+
+.menu-mesaji,
+.sepet-bos {
+  text-align: center;
+  padding: 35px;
+  color: #756762;
+}
+
+.menu-hata {
+  text-align: center;
+  padding: 25px;
+  background: #fff0ed;
+  border-radius: 12px;
+  color: #762b38;
+}
+
+.sepet-bolumu {
+  background: white;
+  border-radius: 16px;
+  padding: 30px;
+  border: 1px solid #eee5df;
+}
+
+.sepet-satiri {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee5df;
+}
+
+.sepet-satiri > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sepet-satiri > div:first-child span { color: #756762; font-size: 0.9rem; }
+.sepet-adet { display: flex; align-items: center; gap: 10px; }
+
+.sepet-adet button {
+  border: 1px solid #e5d7d1;
+  background: #faf8f5;
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.sepet-adet .sepet-sil { color: #762b38; font-size: 1.2rem; }
+
+.sepet-toplam {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 25px;
+  color: #762b38;
+}
+
+.sepet-notu { color: #756762; font-size: 0.85rem; margin-top: 15px; }
+
+.sepet-kisayolu {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 20;
+  background: #762b38;
+  color: white;
+  text-decoration: none;
+  padding: 14px 20px;
+  border-radius: 30px;
+  box-shadow: 0 5px 18px rgba(48, 37, 34, 0.2);
+}
+
+/* Giriş / kayıt ve oturum alanı */
+.hesap-butonu {
+  border: 1px solid #762b38;
+  border-radius: 25px;
+  padding: 10px 17px;
+  background: #762b38;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.hesap-butonu:hover { background: #5f202c; transform: translateY(-1px); }
+
+.oturum-alani {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.oturum-bilgisi {
+  display: flex;
+  flex-direction: column;
+  color: #302522;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.oturum-bilgisi small {
+  margin-top: 3px;
+  color: #8b7770;
+  font-weight: 400;
+}
+
+.kimlik-kaplama {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 24, 22, 0.62);
+}
+
+.kimlik-karti {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 38px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.22);
+}
+
+.kimlik-karti h2 {
+  margin: 0 0 10px;
+  color: #762b38;
+  font-size: 1.9rem;
+}
+
+.kimlik-aciklama {
+  color: #756762;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.kimlik-formu { display: flex; flex-direction: column; gap: 10px; }
+
+.kimlik-formu label {
+  color: #493b36;
+  font-weight: 700;
+  margin-top: 7px;
+}
+
+.kimlik-formu input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #dfd2cc;
+  border-radius: 8px;
+  background: #fff;
+  color: #302522;
+  outline: none;
+}
+
+.kimlik-formu input:focus {
+  border-color: #762b38;
+  box-shadow: 0 0 0 3px rgba(118, 43, 56, 0.12);
+}
+
+.kimlik-formu button:disabled { opacity: 0.65; cursor: wait; }
+
+.kimlik-hata {
+  margin: 7px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #8b1e2d;
+  background: #fff0ed;
+  font-size: 0.9rem;
+}
+
+.kimlik-mod-degistir {
+  width: 100%;
+  margin-top: 18px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #762b38;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .urun-kartlari { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .oturum-alani { gap: 7px; }
+  .oturum-bilgisi { display: none; }
+  .hesap-butonu { padding: 9px 12px; font-size: 0.88rem; }
+}
+
+@media (max-width: 560px) {
+  .urun-kartlari { grid-template-columns: 1fr; }
+  .sepet-bolumu { padding: 20px 15px; }
+  .sepet-satiri { align-items: flex-start; flex-direction: column; }
+  .sepet-toplam { flex-direction: column; }
+  .sepet-kisayolu { right: 12px; bottom: 12px; }
+  .kimlik-karti { padding: 30px 22px; }
+}
+
+
+/* Sipariş onay alanı */
+.siparis-onay-butonu {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 9px;
+  background: #762b38;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.siparis-onay-butonu:hover:not(:disabled) { background: #5f202c; }
+.siparis-onay-butonu:disabled { opacity: 0.65; cursor: wait; }
+
+.siparis-basarili,
+.siparis-hata {
+  margin: 16px 0;
+  padding: 13px 16px;
+  border-radius: 9px;
+  line-height: 1.5;
+}
+
+.siparis-basarili { color: #17633a; background: #eaf7ef; }
+.siparis-hata { color: #8b1e2d; background: #fff0ed; }
+
+
+/* Sipariş geçmişi */
+.siparis-gecmisi {
+  width: min(1000px, 92%);
+  margin: 65px auto;
+  scroll-margin-top: 35px;
+}
+
+.gecmis-araclari {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0;
+}
+
+.gecmis-yenile-butonu,
+.siparis-iptal-butonu {
+  border: 1px solid #762b38;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: #fff;
+  color: #762b38;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gecmis-yenile-butonu:disabled,
+.siparis-iptal-butonu:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.siparis-kart-listesi {
+  display: grid;
+  gap: 16px;
+}
+
+.siparis-gecmis-karti {
+  padding: 22px;
+  border: 1px solid #eee5df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(48, 37, 34, .05);
+}
+
+.siparis-gecmis-ust,
+.siparis-gecmis-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.siparis-gecmis-ust > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.siparis-gecmis-ust > div span {
+  color: #8b7770;
+  font-size: .86rem;
+}
+
+.siparis-durum {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #f2eee9;
+  color: #5e504a;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.siparis-durum.durum-alindi { background: #fff3d8; color: #8a5b00; }
+.siparis-durum.durum-hazirlaniyor { background: #e9f0ff; color: #315a9a; }
+.siparis-durum.durum-hazir { background: #e8f5ec; color: #24643b; }
+.siparis-durum.durum-teslim { background: #e8f5ec; color: #24643b; }
+.siparis-durum.durum-iptal { background: #fff0ed; color: #8b1e2d; }
+
+.siparis-kalem-listesi {
+  margin: 16px 0;
+  padding: 12px 0;
+  border-top: 1px solid #eee5df;
+  border-bottom: 1px solid #eee5df;
+  list-style: none;
+}
+
+.siparis-kalem-listesi li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  color: #756762;
+}
+
+.siparis-gecmis-alt strong { color: #762b38; }
+
+.siparis-iptal-butonu {
+  background: #fff0ed;
+  border-color: #e8c4bd;
+  color: #8b1e2d;
+}
+
+@media (max-width: 560px) {
+  .siparis-gecmis-karti { padding: 17px; }
+  .siparis-gecmis-ust,
+  .siparis-gecmis-alt { align-items: flex-start; flex-direction: column; }
+}
+
+
+.rezervasyon-bolumu {
+  padding: 75px 8%;
+  background: #f8f5f0;
+}
+
+.rezervasyon-formu {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.rezervasyon-alanlari {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rezervasyon-alanlari label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #333;
+  font-weight: 600;
+}
+
+.rezervasyon-alanlari input,
+.rezervasyon-alanlari select {
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #ddd5ca;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.rezervasyon-gonder {
+  margin-top: 22px;
+  border: none;
+  cursor: pointer;
+}
+
+.rezervasyon-gonder:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.rezervasyon-basarili,
+.rezervasyon-hata,
+.rezervasyon-bilgi {
+  margin-top: 18px;
+  padding: 12px 15px;
+  border-radius: 8px;
+}
+
+.rezervasyon-basarili {
+  color: #176b3a;
+  background: #e8f6ed;
+}
+
+.rezervasyon-hata {
+  color: #a32626;
+  background: #fceaea;
+}
+
+.rezervasyon-bilgi {
+  color: #65512b;
+  background: #fff6df;
+}
+
+.rezervasyon-giris-butonu {
+  margin: 15px 0 0 12px;
+  padding: 12px 18px;
+  border: 1px solid #8c2438;
+  border-radius: 8px;
+  color: #8c2438;
+  background: white;
+  cursor: pointer;
+}
+
+.rezervasyon-gecmisi {
+  max-width: 850px;
+  margin: 45px auto 0;
+}
+
+.rezervasyon-gecmis-baslik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.rezervasyon-gecmis-baslik button {
+  padding: 10px 15px;
+  border: 1px solid #ddd5ca;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+
+.rezervasyon-kart-listesi {
+  display: grid;
+  gap: 15px;
+}
+
+.rezervasyon-karti {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #eee7df;
+  border-radius: 12px;
+}
+
+.rezervasyon-karti p {
+  margin: 7px 0;
+}
+
+.rezervasyon-kart-islem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.rezervasyon-durum {
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: #176b3a;
+  background: #e8f6ed;
+  font-size: 13px;
+}
+
+.rezervasyon-durum.iptal {
+  color: #a32626;
+  background: #fceaea;
+}
+
+@media (max-width: 700px) {
+  .rezervasyon-bolumu {
+    padding: 45px 5%;
+  }
+
+  .rezervasyon-formu {
+    padding: 20px;
+  }
+
+  .rezervasyon-alanlari {
+    grid-template-columns: 1fr;
+  }
+
+  .rezervasyon-karti {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rezervasyon-kart-islem {
+    align-items: flex-start;
+  }
+
+  .rezervasyon-gecmis-baslik {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+.personel-paneli {
+  padding: 75px 8%;
+  background: #f8f5f0;
+}
+
+.personel-panel-araclari {
+  max-width: 950px;
+  margin: 30px auto;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: white;
+  border-radius: 12px;
+}
+
+.personel-panel-araclari > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.personel-panel-araclari small {
+  color: #777;
+}
+
+.personel-panel-araclari button,
+.personel-durum-butonu {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #84243a;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.personel-panel-araclari button:disabled,
+.personel-durum-butonu:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.personel-siparis-listesi {
+  max-width: 950px;
+  margin: 25px auto;
+  display: grid;
+  gap: 18px;
+}
+
+.personel-siparis-karti {
+  padding: 23px;
+  background: white;
+  border: 1px solid #eee7df;
+  border-radius: 13px;
+}
+
+.personel-siparis-ust,
+.personel-siparis-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.personel-siparis-ust h3 {
+  margin: 0 0 7px;
+}
+
+.personel-siparis-ust p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.personel-siparis-kalemleri {
+  margin: 20px 0;
+  padding: 15px;
+  background: #faf8f5;
+  border-radius: 8px;
+}
+
+.personel-siparis-kalemleri > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 7px 0;
+}
+
+.personel-siparis-alt {
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.personel-siparis-alt > strong {
+  font-size: 18px;
+}
+
+.personel-basarili,
+.personel-hata {
+  max-width: 950px;
+  margin: 15px auto;
+  padding: 13px;
+  border-radius: 8px;
+}
+
+.personel-basarili {
+  color: #176b3a;
+  background: #e8f6ed;
+}
+
+.personel-hata {
+  color: #a32626;
+  background: #fceaea;
+}
+
+.personel-tamamlanan {
+  max-width: 950px;
+  margin: 45px auto 0;
+}
+
+.personel-tamamlanan-listesi {
+  display: grid;
+  gap: 10px;
+}
+
+.personel-tamamlanan-satir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  background: white;
+  border-radius: 9px;
+}
+
+@media (max-width: 650px) {
+  .personel-paneli {
+    padding: 45px 5%;
+  }
+
+  .personel-panel-araclari,
+  .personel-siparis-ust,
+  .personel-siparis-alt {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .personel-tamamlanan-satir {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+.personel-menu {
+  padding: 65px 8%;
+  background: #f8f5f0;
+}
+
+.personel-menu-baslik {
+  max-width: 1000px;
+  margin: 0 auto 25px;
+}
+
+.personel-menu-baslik h2 {
+  color: #7e2338;
+}
+
+.personel-urun-formu {
+  max-width: 1000px;
+  margin: 25px auto 40px;
+  padding: 25px;
+  display: grid;
+  gap: 16px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.05);
+}
+
+.personel-urun-formu label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.personel-urun-formu input,
+.personel-urun-formu select,
+.personel-urun-formu textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd5ca;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.personel-urun-formu-islemler,
+.personel-urun-islemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.personel-urun-formu button,
+.personel-urun-islemler button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  background: #7e2338;
+  cursor: pointer;
+}
+
+.personel-urun-vazgec {
+  background: #666 !important;
+}
+
+.personel-urun-formu button:disabled,
+.personel-urun-islemler button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.personel-urun-listesi {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.personel-urun-karti {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 15px 0;
+  padding: 20px;
+  background: white;
+  border: 1px solid #eee7df;
+  border-radius: 12px;
+}
+
+.personel-urun-karti.stokta-degil {
+  opacity: .65;
+}
+
+.personel-urun-bilgi h4 {
+  margin: 0 0 8px;
+}
+
+.personel-urun-bilgi p {
+  margin: 6px 0;
+}
+
+.personel-urun-stok {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.personel-urun-stok.var {
+  color: #176b3a;
+  background: #e8f6ed;
+}
+
+.personel-urun-stok.yok {
+  color: #a32626;
+  background: #fceaea;
+}
+
+.personel-urun-stok-butonu {
+  background: #555 !important;
+}
+
+.personel-menu-hata,
+.personel-menu-bilgi {
+  max-width: 1000px;
+  margin: 15px auto;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.personel-menu-hata {
+  color: #a32626;
+  background: #fceaea;
+}
+
+.personel-menu-bilgi {
+  color: #176b3a;
+  background: #e8f6ed;
+}
+
+@media (max-width: 700px) {
+  .personel-menu {
+    padding: 45px 5%;
+  }
+
+  .personel-urun-karti {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+.personel-rezervasyon {
+  padding: 65px 8%;
+  background: #f8f5f0;
+}
+
+.personel-rezervasyon-baslik {
+  max-width: 1000px;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.personel-rezervasyon-baslik h2 {
+  color: #7e2338;
+}
+
+.personel-rezervasyon-baslik button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #7e2338;
+  color: white;
+  cursor: pointer;
+}
+
+.personel-rezervasyon-filtre {
+  max-width: 1000px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.personel-rezervasyon-filtre input {
+  max-width: 300px;
+  padding: 12px;
+  border: 1px solid #ddd5ca;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.personel-rezervasyon-listesi {
+  max-width: 1000px;
+  margin: auto;
+  display: grid;
+  gap: 15px;
+}
+
+.personel-rezervasyon-karti {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #eee7df;
+  border-radius: 12px;
+  background: white;
+}
+
+.personel-rezervasyon-karti p {
+  margin: 7px 0;
+}
+
+.personel-rezervasyon-durum {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #e8f6ed;
+  color: #176b3a;
+}
+
+.personel-rezervasyon-durum.iptal {
+  background: #fceaea;
+  color: #a32626;
+}
+
+.personel-rezervasyon-hata {
+  max-width: 1000px;
+  margin: 15px auto;
+  padding: 12px;
+  color: #a32626;
+  background: #fceaea;
+  border-radius: 8px;
+}
+
+.personel-rezervasyon-bos {
+  text-align: center;
+  padding: 25px;
+}
+
+@media (max-width: 700px) {
+  .personel-rezervasyon {
+    padding: 45px 5%;
+  }
+
+  .personel-rezervasyon-baslik,
+  .personel-rezervasyon-karti {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.personel-masa {
+  margin: 35px 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e8e1dc;
+  border-radius: 12px;
+}
+
+.personel-masa-baslik h2 {
+  color: #79243a;
+  margin: 0 0 8px;
+}
+
+.personel-masa-baslik p {
+  margin: 0 0 22px;
+  color: #555;
+}
+
+.personel-masa-formu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  align-items: end;
+}
+
+.personel-masa-alan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.personel-masa-alan label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.personel-masa-alan input,
+.personel-masa-alan select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.personel-masa-formu button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #79243a;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.personel-masa-formu button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.personel-masa-mesaj {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 7px;
+}
+
+.personel-masa-mesaj.basarili {
+  color: #176b3a;
+  background: #e8f6ed;
+}
+
+.personel-masa-mesaj.hata {
+  color: #a32323;
+  background: #fdeaea;
+}
+
+.personel-masa-bilgi {
+  margin-top: 15px;
+  color: #777;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .personel-masa-formu {
+    grid-template-columns: 1fr;
+  }
+}
