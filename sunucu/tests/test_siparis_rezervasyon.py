@@ -1,4 +1,5 @@
-﻿from datetime import date, timedelta
+﻿
+from datetime import date, timedelta
 from decimal import Decimal
 
 
@@ -444,7 +445,7 @@ def test_personel_gunluk_rezervasyonlari_gorebilir(
 ):
     tarih = date.today() + timedelta(days=1)
 
-    istemci.post(
+    olusturma_cevabi = istemci.post(
         "/rezervasyonlar",
         headers=musteri_baslik,
         json={
@@ -454,6 +455,8 @@ def test_personel_gunluk_rezervasyonlari_gorebilir(
         }
     )
 
+    assert olusturma_cevabi.status_code == 201
+
     cevap = istemci.get(
         f"/rezervasyonlar?tarih={tarih}",
         headers=personel_baslik
@@ -461,3 +464,116 @@ def test_personel_gunluk_rezervasyonlari_gorebilir(
 
     assert cevap.status_code == 200
     assert len(cevap.json()) == 1
+    assert cevap.json()[0]["tarih"] == str(tarih)
+
+
+# ============================================================
+# E6 - GUNLUK SATIS RAPORU TESTLERI
+# ============================================================
+
+def test_personel_gunluk_satis_raporunu_gorebilir(
+    istemci,
+    musteri_baslik,
+    personel_baslik,
+    kimlikler
+):
+    # Musteri siparis olusturur.
+    siparis_cevabi = istemci.post(
+        "/siparisler",
+        headers=musteri_baslik
+    )
+
+    assert siparis_cevabi.status_code == 201
+
+    siparis = siparis_cevabi.json()
+    siparis_id = siparis["id"]
+
+    # Siparise iki adet urun eklenir.
+    ekleme_cevabi = istemci.post(
+        f"/siparisler/{siparis_id}/kalemler",
+        headers=musteri_baslik,
+        json={
+            "urunId": kimlikler["urun"],
+            "adet": 2
+        }
+    )
+
+    assert ekleme_cevabi.status_code == 200
+
+    # Siparis onaylanir.
+    onay_cevabi = istemci.post(
+        f"/siparisler/{siparis_id}/onayla",
+        headers=musteri_baslik
+    )
+
+    assert onay_cevabi.status_code == 200
+
+    # Personel siparisi teslim durumuna getirir.
+    for durum in ["hazirlaniyor", "hazir", "teslim"]:
+        durum_cevabi = istemci.patch(
+            f"/siparisler/{siparis_id}/durum",
+            headers=personel_baslik,
+            json={"yeniDurum": durum}
+        )
+
+        assert durum_cevabi.status_code == 200
+
+    # Bugunun satis raporu alinir.
+    tarih = date.today()
+
+    rapor_cevabi = istemci.get(
+        f"/raporlar/gunluk-satis?tarih={tarih}",
+        headers=personel_baslik
+    )
+
+    assert rapor_cevabi.status_code == 200
+
+    rapor = rapor_cevabi.json()
+
+    assert rapor["tarih"] == str(tarih)
+    assert rapor["siparisSayisi"] == 1
+    assert Decimal(str(rapor["toplamGelir"])) == Decimal("440.00")
+
+    assert len(rapor["enCokSatilanUrunler"]) == 1
+
+    satilan_urun = rapor["enCokSatilanUrunler"][0]
+
+    assert satilan_urun["urunId"] == kimlikler["urun"]
+    assert satilan_urun["satilanAdet"] == 2
+    assert Decimal(
+        str(satilan_urun["toplamGelir"])
+    ) == Decimal("440.00")
+
+
+def test_musteri_gunluk_satis_raporunu_goremez(
+    istemci,
+    musteri_baslik
+):
+    cevap = istemci.get(
+        f"/raporlar/gunluk-satis?tarih={date.today()}",
+        headers=musteri_baslik
+    )
+
+    assert cevap.status_code == 403
+
+
+def test_satis_olmayan_gun_icin_bos_rapor_doner(
+    istemci,
+    personel_baslik
+):
+    # Test veritabaninda siparis bulunmayan gelecek bir tarih secilir.
+    tarih = date.today() + timedelta(days=365)
+
+    cevap = istemci.get(
+        f"/raporlar/gunluk-satis?tarih={tarih}",
+        headers=personel_baslik
+    )
+
+    assert cevap.status_code == 200
+
+    rapor = cevap.json()
+
+    assert rapor["tarih"] == str(tarih)
+    assert Decimal(str(rapor["toplamGelir"])) == Decimal("0")
+    assert rapor["siparisSayisi"] == 0
+    assert rapor["enCokSatilanUrunler"] == []

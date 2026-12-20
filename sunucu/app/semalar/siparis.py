@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import datetime, date
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -54,3 +54,31 @@ class SiparisDurumGuncelle(BaseModel):
     )
 
     yeni_durum: str
+
+
+# E6 - Günlük satış raporu modelleri
+
+class UrunSatisRaporu(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True
+    )
+
+    urun_id: int
+    urun_adi: str
+    satilan_adet: int
+    toplam_gelir: Decimal
+
+
+class GunlukSatisRaporu(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True
+    )
+
+    tarih: date
+    toplam_gelir: Decimal
+    siparis_sayisi: int
+    en_cok_satilan_urunler: list[UrunSatisRaporu] = Field(
+        default_factory=list
+    )

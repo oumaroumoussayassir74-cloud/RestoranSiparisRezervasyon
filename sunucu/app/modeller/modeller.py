@@ -1,4 +1,5 @@
-﻿from datetime import datetime
+﻿
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -7,12 +8,14 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -185,6 +188,14 @@ class Rezervasyon(VeritabaniTabani):
         CheckConstraint(
             "durum IN ('aktif', 'iptal')",
             name="ck_rezervasyon_durum"
+        ),
+        Index(
+            "uq_aktif_rezervasyon_masa_tarih_saat",
+            "masa_id",
+            "tarih",
+            "saat_dilimi",
+            unique=True,
+            sqlite_where=text("durum = 'aktif'")
         ),
     )
 

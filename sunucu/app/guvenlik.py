@@ -1,9 +1,11 @@
-﻿from datetime import datetime, timedelta, timezone
+﻿
+from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ayarlar import ayarlar
@@ -18,12 +20,18 @@ oauth2_sema = OAuth2PasswordBearer(tokenUrl="/auth/token")
 # Şifreyi bcrypt ile özetle
 def sifre_ozeti_olustur(sifre: str) -> str:
     sifre_baytlari = sifre.encode("utf-8")
-    ozet = bcrypt.hashpw(sifre_baytlari, bcrypt.gensalt())
+    ozet = bcrypt.hashpw(
+        sifre_baytlari,
+        bcrypt.gensalt()
+    )
     return ozet.decode("utf-8")
 
 
 # Girilen şifreyi kayıtlı özetle karşılaştır
-def sifre_dogrula(girilen_sifre: str, kayitli_ozet: str) -> bool:
+def sifre_dogrula(
+    girilen_sifre: str,
+    kayitli_ozet: str
+) -> bool:
     try:
         return bcrypt.checkpw(
             girilen_sifre.encode("utf-8"),
@@ -71,14 +79,23 @@ def giris_yapan_kullanici(
             algorithms=[ayarlar.ALGORITHM]
         )
 
-        kullanici_id = int(icerik.get("sub"))
+        kullanici_alt_kimligi = icerik.get("sub")
+
+        if not isinstance(kullanici_alt_kimligi, str):
+            raise kimlik_hatasi
+
+        kullanici_id = int(kullanici_alt_kimligi)
+
+        if kullanici_id <= 0:
+            raise kimlik_hatasi
 
     except (jwt.InvalidTokenError, TypeError, ValueError):
         raise kimlik_hatasi
 
-    from sqlalchemy import select
+    sorgu = select(Kullanici).where(
+        Kullanici.id == kullanici_id
+    )
 
-    sorgu = select(Kullanici).where(Kullanici.id == kullanici_id)
     kullanici = veritabani.scalar(sorgu)
 
     if kullanici is None:

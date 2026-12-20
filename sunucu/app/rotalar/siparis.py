@@ -1,15 +1,19 @@
 
+from datetime import date, datetime, time, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
 from app.veritabani import veritabani_baglantisi
 from app.modeller.modeller import Siparis, SiparisKalemi, Urun
-from app.guvenlik import giris_yapan_kullanici, rol_gerekli
+from app.guvenlik import rol_gerekli
 from app.semalar.siparis import (
     SiparisCevap,
     SiparisKalemiEkle,
-    SiparisDurumGuncelle
+    SiparisDurumGuncelle,
+    GunlukSatisRaporu,
+    UrunSatisRaporu
 )
 
 
@@ -183,7 +187,6 @@ def siparis_onayla(
 
             # Fiyatı istemciden değil, veritabanından al.
             kalem.birim_fiyat = urun.fiyat
-
             toplam += urun.fiyat * kalem.adet
 
         siparis.toplam = toplam
@@ -302,3 +305,103 @@ def aktif_siparisleri_getir(
     )
 
     return list(veritabani.scalars(sorgu).all())
+
+
+# 7. E6 - PERSONEL İÇİN GÜNLÜK SATIŞ RAPORU
+@router.get(
+    "/raporlar/gunluk-satis",
+    response_model=GunlukSatisRaporu
+)
+def gunluk_satis_raporu(
+    tarih: date | None = Query(default=None),
+    veritabani: Session = Depends(veritabani_baglantisi),
+    kullanici=Depends(rol_gerekli("personel"))
+):
+    rapor_tarihi = tarih or date.today()
+
+    baslangic = datetime.combine(
+        rapor_tarihi,
+        time.min
+    )
+
+    bitis = baslangic + timedelta(days=1)
+
+    # Yalnızca teslim edilmiş siparişlerin toplam geliri.
+    toplam_gelir_sorgusu = select(
+        func.coalesce(func.sum(Siparis.toplam), 0)
+    ).where(
+        Siparis.durum == "teslim",
+        Siparis.olusturma_zamani >= baslangic,
+        Siparis.olusturma_zamani < bitis
+    )
+
+    toplam_gelir = veritabani.scalar(
+        toplam_gelir_sorgusu
+    )
+
+    # İlgili gündeki teslim edilmiş sipariş sayısı.
+    siparis_sayisi_sorgusu = select(
+        func.count(Siparis.id)
+    ).where(
+        Siparis.durum == "teslim",
+        Siparis.olusturma_zamani >= baslangic,
+        Siparis.olusturma_zamani < bitis
+    )
+
+    siparis_sayisi = veritabani.scalar(
+        siparis_sayisi_sorgusu
+    )
+
+    # En çok satılan 5 ürün.
+    urun_satis_sorgusu = (
+        select(
+            Urun.id,
+            Urun.ad,
+            func.sum(SiparisKalemi.adet).label("satilan_adet"),
+            func.sum(
+                SiparisKalemi.adet * SiparisKalemi.birim_fiyat
+            ).label("toplam_gelir")
+        )
+        .join(
+            SiparisKalemi,
+            SiparisKalemi.urun_id == Urun.id
+        )
+        .join(
+            Siparis,
+            Siparis.id == SiparisKalemi.siparis_id
+        )
+        .where(
+            Siparis.durum == "teslim",
+            Siparis.olusturma_zamani >= baslangic,
+            Siparis.olusturma_zamani < bitis
+        )
+        .group_by(Urun.id, Urun.ad)
+        .order_by(
+            func.sum(SiparisKalemi.adet).desc(),
+            func.sum(
+                SiparisKalemi.adet * SiparisKalemi.birim_fiyat
+            ).desc()
+        )
+        .limit(5)
+    )
+
+    urun_satis_sonuclari = veritabani.execute(
+        urun_satis_sorgusu
+    ).all()
+
+    en_cok_satilan_urunler = [
+        UrunSatisRaporu(
+            urun_id=sonuc.id,
+            urun_adi=sonuc.ad,
+            satilan_adet=sonuc.satilan_adet,
+            toplam_gelir=sonuc.toplam_gelir
+        )
+        for sonuc in urun_satis_sonuclari
+    ]
+
+    return GunlukSatisRaporu(
+        tarih=rapor_tarihi,
+        toplam_gelir=toplam_gelir,
+        siparis_sayisi=siparis_sayisi,
+        en_cok_satilan_urunler=en_cok_satilan_urunler
+    )

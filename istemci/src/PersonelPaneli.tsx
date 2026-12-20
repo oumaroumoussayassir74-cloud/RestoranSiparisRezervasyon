@@ -15,9 +15,24 @@ interface Siparis {
   id: number
   durum: string
   toplamTutar?: number | string
+  olusturmaZamani?: string
   olusturmaTarihi?: string
   olusturulmaTarihi?: string
   kalemler?: SiparisKalemi[]
+}
+
+interface UrunSatisRaporu {
+  urunId: number
+  urunAdi: string
+  satilanAdet: number
+  toplamGelir: number | string
+}
+
+interface GunlukSatisRaporu {
+  tarih: string
+  toplamGelir: number | string
+  siparisSayisi: number
+  enCokSatilanUrunler: UrunSatisRaporu[]
 }
 
 const sonrakiDurum: Record<string, string> = {
@@ -45,6 +60,15 @@ interface Props {
   aktif: boolean
 }
 
+function bugununTarihi(): string {
+  const tarih = new Date()
+  const yil = tarih.getFullYear()
+  const ay = String(tarih.getMonth() + 1).padStart(2, '0')
+  const gun = String(tarih.getDate()).padStart(2, '0')
+
+  return `${yil}-${ay}-${gun}`
+}
+
 export default function PersonelPaneli({ aktif }: Props) {
   const [siparisler, setSiparisler] = useState<Siparis[]>([])
   const [yukleniyor, setYukleniyor] = useState(false)
@@ -52,6 +76,13 @@ export default function PersonelPaneli({ aktif }: Props) {
   const [mesaj, setMesaj] = useState('')
   const [islemYapilan, setIslemYapilan] = useState<number | null>(null)
   const [sonYenileme, setSonYenileme] = useState<Date | null>(null)
+
+  // E6 günlük satış raporu
+  const [raporTarihi, setRaporTarihi] = useState(bugununTarihi())
+  const [raporGosterilenTarih, setRaporGosterilenTarih] = useState('')
+  const [rapor, setRapor] = useState<GunlukSatisRaporu | null>(null)
+  const [raporYukleniyor, setRaporYukleniyor] = useState(false)
+  const [raporHatasi, setRaporHatasi] = useState('')
 
   const siparisleriYukle = useCallback(async (sessiz = false) => {
     const token = localStorage.getItem('restoranErisimToken')
@@ -108,17 +139,69 @@ export default function PersonelPaneli({ aktif }: Props) {
     }
   }, [])
 
+  // Raporu sadece kendisine verilen tarih için yükle.
+  // Tarih seçme alanındaki değişiklik bu fonksiyonu tetiklemez.
+  const raporuYukle = useCallback(async (tarih: string) => {
+    const token = localStorage.getItem('restoranErisimToken')
+
+    if (!token) {
+      setRaporHatasi('Oturum bilgisi bulunamadı. Lütfen yeniden giriş yapın.')
+      return
+    }
+
+    if (!tarih) {
+      setRaporHatasi('Lütfen geçerli bir rapor tarihi seçin.')
+      return
+    }
+
+    setRaporYukleniyor(true)
+    setRaporHatasi('')
+
+    try {
+      const cevap = await fetch(
+        `${API_ADRESI}/raporlar/gunluk-satis?tarih=${tarih}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      const veri = await cevap.json().catch(() => null)
+
+      if (!cevap.ok) {
+        throw new Error(
+          typeof veri?.detail === 'string'
+            ? veri.detail
+            : 'Günlük satış raporu alınamadı.'
+        )
+      }
+
+      setRapor(veri)
+      setRaporGosterilenTarih(tarih)
+    } catch (hataNesnesi) {
+      setRaporHatasi(
+        hataNesnesi instanceof Error
+          ? hataNesnesi.message
+          : 'Günlük satış raporu alınamadı.'
+      )
+    } finally {
+      setRaporYukleniyor(false)
+    }
+  }, [])
+
   useEffect(() => {
     if (!aktif) return
 
     void siparisleriYukle()
+    void raporuYukle(bugununTarihi())
 
     const yenileme = window.setInterval(() => {
       void siparisleriYukle(true)
     }, 15000)
 
     return () => window.clearInterval(yenileme)
-  }, [aktif, siparisleriYukle])
+  }, [aktif, siparisleriYukle, raporuYukle])
 
   async function durumGuncelle(siparis: Siparis) {
     const yeniDurum = sonrakiDurum[siparis.durum]
@@ -156,7 +239,14 @@ export default function PersonelPaneli({ aktif }: Props) {
       }
 
       setMesaj(`Sipariş #${siparis.id}: ${durumMetinleri[yeniDurum]}`)
+
       await siparisleriYukle(true)
+
+      // Sipariş teslim edilirse son görüntülenen raporu yenile.
+      if (yeniDurum === 'teslim') {
+        const yenilenecekTarih = raporGosterilenTarih || bugununTarihi()
+        await raporuYukle(yenilenecekTarih)
+      }
     } catch (hataNesnesi) {
       setHata(
         hataNesnesi instanceof Error
@@ -201,6 +291,109 @@ export default function PersonelPaneli({ aktif }: Props) {
         <p>Gelen siparişleri takip edin ve sipariş durumlarını güncelleyin.</p>
       </div>
 
+      {/* E6 - GÜNLÜK SATIŞ RAPORU */}
+      <section className="personel-rapor-bolumu">
+        <div className="personel-rapor-baslik">
+          <div>
+            <p className="ust-etiket">DAILY SALES · GÜNLÜK SATIŞ</p>
+            <h3>Günlük Satış Raporu</h3>
+            <p>Seçilen tarihte teslim edilen siparişlerin satış özeti.</p>
+          </div>
+        </div>
+
+        <div className="personel-rapor-araclari">
+          <label htmlFor="rapor-tarihi">Rapor tarihi</label>
+
+          <input
+            id="rapor-tarihi"
+            type="date"
+            value={raporTarihi}
+            onChange={(olay) => setRaporTarihi(olay.target.value)}
+          />
+
+          <button
+            type="button"
+            onClick={() => void raporuYukle(raporTarihi)}
+            disabled={raporYukleniyor || !raporTarihi}
+          >
+            {raporYukleniyor ? 'Rapor yükleniyor...' : 'Raporu Getir'}
+          </button>
+        </div>
+
+        {raporGosterilenTarih &&
+          raporTarihi !== raporGosterilenTarih && (
+            <p className="menu-mesaji">
+              Yeni bir tarih seçtiniz. Raporu görüntülemek için
+              Raporu Getir butonuna basın.
+            </p>
+          )}
+
+        {raporHatasi && (
+          <p className="personel-hata" role="alert">
+            {raporHatasi}
+          </p>
+        )}
+
+        {raporYukleniyor && !rapor && (
+          <p className="menu-mesaji">Satış raporu yükleniyor...</p>
+        )}
+
+        {rapor && (
+          <>
+            <div className="personel-rapor-kartlari">
+              <article className="personel-rapor-karti">
+                <span>Toplam Gelir</span>
+                <strong>{tutarGoster(rapor.toplamGelir)}</strong>
+              </article>
+
+              <article className="personel-rapor-karti">
+                <span>Teslim Edilen Sipariş</span>
+                <strong>{rapor.siparisSayisi}</strong>
+              </article>
+
+              <article className="personel-rapor-karti">
+                <span>Rapor Tarihi</span>
+                <strong>
+                  {new Date(`${rapor.tarih}T12:00:00`).toLocaleDateString('tr-TR')}
+                </strong>
+              </article>
+            </div>
+
+            <div className="personel-rapor-urunler">
+              <h4>En Çok Satılan 5 Ürün</h4>
+
+              {rapor.enCokSatilanUrunler.length === 0 ? (
+                <p>Bu tarihte teslim edilmiş ürün satışı bulunmuyor.</p>
+              ) : (
+                <div className="personel-rapor-tablosu">
+                  <div className="personel-rapor-satir personel-rapor-tablo-baslik">
+                    <span>Ürün</span>
+                    <span>Satılan Adet</span>
+                    <span>Toplam Gelir</span>
+                  </div>
+
+                  {rapor.enCokSatilanUrunler.map((urun) => (
+                    <div
+                      className="personel-rapor-satir"
+                      key={urun.urunId}
+                    >
+                      <strong>{urun.urunAdi}</strong>
+                      <span>{urun.satilanAdet} adet</span>
+                      <span>{tutarGoster(urun.toplamGelir)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {!rapor && !raporYukleniyor && !raporHatasi && (
+          <p className="menu-mesaji">Rapor bilgisi bulunamadı.</p>
+        )}
+      </section>
+
+      {/* SİPARİŞ YÖNETİMİ */}
       <div className="personel-panel-araclari">
         <div>
           <strong>Aktif sipariş: {aktifSiparisler.length}</strong>
@@ -247,9 +440,13 @@ export default function PersonelPaneli({ aktif }: Props) {
             <div className="personel-siparis-ust">
               <div>
                 <h3>Sipariş #{siparis.id}</h3>
-                <p>{tarihGoster(
-                  siparis.olusturmaTarihi || siparis.olusturulmaTarihi
-                )}</p>
+                <p>
+                  {tarihGoster(
+                    siparis.olusturmaZamani ||
+                    siparis.olusturmaTarihi ||
+                    siparis.olusturulmaTarihi
+                  )}
+                </p>
               </div>
 
               <span className={`siparis-durum durum-${siparis.durum}`}>
