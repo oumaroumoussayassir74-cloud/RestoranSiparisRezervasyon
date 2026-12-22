@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link, Route, Routes } from 'react-router'
 import './App.css'
 import './Menu.css'
 import { useSepet } from './baglamlar/SepetBaglami'
@@ -103,6 +104,11 @@ const metinler = {
     tr: 'Rezervasyon',
     en: 'Reservation',
     fr: 'Réservation'
+  },
+  siparislerim: {
+    tr: 'Siparişlerim',
+    en: 'My Orders',
+    fr: 'Mes commandes'
   },
   giris: {
     tr: 'Giriş Yap',
@@ -731,7 +737,7 @@ function App() {
 
       if (!cevap.ok) {
         const ayrinti = veri?.detail
-        throw new Error(typeof ayrinti === 'string' ? ayrinti : 'Sipariş geçmişi alınamadı.')
+        throw new Error(typeof ayrinti === 'string' ? ayrinti : (seciliDil === 'en' ? 'Could not load order history.' : seciliDil === 'fr' ? 'Impossible de charger l’historique des commandes.' : 'Sipariş geçmişi alınamadı.'))
       }
 
       const liste = Array.isArray(veri)
@@ -749,7 +755,7 @@ function App() {
       setGecmisHata(
         hataNesnesi instanceof Error
           ? hataNesnesi.message
-          : 'Sipariş geçmişi alınamadı.'
+          : (seciliDil === 'en' ? 'Could not load order history.' : seciliDil === 'fr' ? 'Impossible de charger l’historique des commandes.' : 'Sipariş geçmişi alınamadı.')
       )
     } finally {
       setGecmisYukleniyor(false)
@@ -778,7 +784,7 @@ function App() {
 
       if (!cevap.ok) {
         const ayrinti = veri?.detail
-        throw new Error(typeof ayrinti === 'string' ? ayrinti : 'Sipariş iptal edilemedi.')
+        throw new Error(typeof ayrinti === 'string' ? ayrinti : (seciliDil === 'en' ? 'Could not cancel the order.' : seciliDil === 'fr' ? 'Impossible d’annuler la commande.' : 'Sipariş iptal edilemedi.'))
       }
 
       await siparislerimiYukle()
@@ -786,7 +792,7 @@ function App() {
       setGecmisHata(
         hataNesnesi instanceof Error
           ? hataNesnesi.message
-          : 'Sipariş iptal edilemedi.'
+          : (seciliDil === 'en' ? 'Could not cancel the order.' : seciliDil === 'fr' ? 'Impossible d’annuler la commande.' : 'Sipariş iptal edilemedi.')
       )
     } finally {
       setIptalEdilenSiparis(null)
@@ -1070,20 +1076,25 @@ function App() {
   return (
     <div className="uygulama">
       <header className="ust-menu">
-        <a className="marka" href="#anasayfa">
+        <Link className="marka" to="/">
           <span className="marka-isareti kucuk">R</span>
           <span>RESTAURANT</span>
-        </a>
+        </Link>
 
         <nav className="navigasyon">
-          <a href="#anasayfa">{metin('anaSayfa')}</a>
-          <a href="#menu">{metin('menu')}</a>
-          <a href="#rezervasyon">{metin('rezervasyon')}</a>
+          <Link to="/">{metin('anaSayfa')}</Link>
+          <Link to="/menu">{metin('menu')}</Link>
+          <Link to="/rezervasyon">{metin('rezervasyon')}</Link>
           {oturumKullanicisi?.rol === 'personel' && (
-          <a href="#personel-paneli">Personel Paneli</a>
+          <>
+            <Link to="/personel">Personel Paneli</Link>
+            <Link to="/personel/menu">Menü Yönetimi</Link>
+            <Link to="/personel/rezervasyonlar">Rezervasyonlar</Link>
+            <Link to="/personel/masalar">Masalar</Link>
+          </>
         )}
           {oturumKullanicisi?.rol === 'musteri' && (
-            <a href="#siparislerim">Siparişlerim</a>
+            <Link to="/siparislerim">{metin('siparislerim')}</Link>
           )}
         </nav>
 
@@ -1133,7 +1144,9 @@ function App() {
         </button>
       </header>
 
-      <main id="anasayfa">
+      <main>
+        <Routes>
+          <Route path="/" element={<>
         <section className="kahraman">
           <div className="kahraman-icerik">
             <p className="ust-etiket">TASTE · LEZZET · SAVEUR</p>
@@ -1141,12 +1154,12 @@ function App() {
             <p className="kahraman-aciklama">{metin('aciklama')}</p>
 
             <div className="kahraman-butonlari">
-              <a href="#menu" className="ana-butonu">
+              <Link to="/menu" className="ana-butonu">
                 {metin('menuButon')}
-              </a>
-              <a href="#rezervasyon" className="ikincil-butonu">
+              </Link>
+              <Link to="/rezervasyon" className="ikincil-butonu">
                 {metin('rezervasyonButon')}
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -1176,11 +1189,12 @@ function App() {
           <p className="ust-etiket">OUR KITCHEN · MUTFAĞIMIZ</p>
           <h2>{metin('kesfet')}</h2>
           <p>{metin('kesfetAciklama')}</p>
-          <a href="#urun-listesi" className="ana-butonu">
+          <Link to="/menu" className="ana-butonu">
             {metin('menuButon')} →
-          </a>
+          </Link>
         </section>
-
+          </>} />
+          <Route path="/menu" element={<>
         <section className="gercek-menu" id="urun-listesi">
           <div className="menu-baslik">
             <p className="ust-etiket">OUR MENU · MENÜMÜZ · NOTRE CARTE</p>
@@ -1365,14 +1379,18 @@ function App() {
             </div>
           )}
         </section>
-
-        {oturumKullanicisi?.rol === 'musteri' && (
+          </>} />
+          <Route
+            path="/siparislerim"
+            element={
+              oturumKullanicisi?.rol === 'musteri' ? (
+                <>
           <section className="siparis-gecmisi" id="siparislerim">
             <div className="menu-baslik">
-              <p className="ust-etiket">ORDER HISTORY · SİPARİŞ GEÇMİŞİ</p>
-              <h2>Siparişlerim</h2>
+              <p className="ust-etiket">{seciliDil === 'en' ? 'ORDER HISTORY' : seciliDil === 'fr' ? 'HISTORIQUE DES COMMANDES' : 'SİPARİŞ GEÇMİŞİ'}</p>
+              <h2>{metin('siparislerim')}</h2>
               <p>
-                Verdiğiniz siparişleri ve güncel durumlarını buradan takip edebilirsiniz.
+                {seciliDil === 'en' ? 'You can track your orders and their current status here.' : seciliDil === 'fr' ? 'Vous pouvez suivre vos commandes et leur état actuel ici.' : 'Verdiğiniz siparişleri ve güncel durumlarını buradan takip edebilirsiniz.'}
               </p>
             </div>
 
@@ -1383,7 +1401,7 @@ function App() {
                 onClick={() => void siparislerimiYukle()}
                 disabled={gecmisYukleniyor}
               >
-                {gecmisYukleniyor ? 'Yükleniyor...' : 'Siparişleri Yenile'}
+                {gecmisYukleniyor ? (seciliDil === 'en' ? 'Loading...' : seciliDil === 'fr' ? 'Chargement...' : 'Yükleniyor...') : (seciliDil === 'en' ? 'Refresh Orders' : seciliDil === 'fr' ? 'Actualiser les commandes' : 'Siparişleri Yenile')}
               </button>
             </div>
 
@@ -1394,11 +1412,11 @@ function App() {
             )}
 
             {gecmisYukleniyor && siparislerim.length === 0 && (
-              <p className="menu-mesaji">Siparişleriniz yükleniyor...</p>
+              <p className="menu-mesaji">{seciliDil === 'en' ? 'Loading your orders...' : seciliDil === 'fr' ? 'Chargement de vos commandes...' : 'Siparişleriniz yükleniyor...'}</p>
             )}
 
             {!gecmisYukleniyor && siparislerim.length === 0 && !gecmisHata && (
-              <p className="sepet-bos">Henüz siparişiniz bulunmuyor.</p>
+              <p className="sepet-bos">{seciliDil === 'en' ? 'You have no orders yet.' : seciliDil === 'fr' ? 'Vous n’avez pas encore de commandes.' : 'Henüz siparişiniz bulunmuyor.'}</p>
             )}
 
             <div className="siparis-kart-listesi">
@@ -1406,26 +1424,26 @@ function App() {
                 <article className="siparis-gecmis-karti" key={siparis.id}>
                   <div className="siparis-gecmis-ust">
                     <div>
-                      <strong>Sipariş #{siparis.id}</strong>
+                      <strong>{seciliDil === 'en' ? 'Order' : seciliDil === 'fr' ? 'Commande' : 'Sipariş'} #{siparis.id}</strong>
                       <span>
                         {siparis.olusturmaTarihi || siparis.olusturulmaTarihi
                           ? new Date(
                               siparis.olusturmaTarihi ||
                               siparis.olusturulmaTarihi ||
                               ''
-                            ).toLocaleString('tr-TR')
+                            ).toLocaleString(seciliDil === 'tr' ? 'tr-TR' : seciliDil === 'fr' ? 'fr-FR' : 'en-GB')
                           : ''}
                       </span>
                     </div>
 
                     <span className={`siparis-durum durum-${siparis.durum}`}>
                       {({
-                        taslak: 'Taslak',
-                        alindi: 'Alındı',
-                        hazirlaniyor: 'Hazırlanıyor',
-                        hazir: 'Hazır',
-                        teslim: 'Teslim Edildi',
-                        iptal: 'İptal Edildi'
+                        taslak: seciliDil === 'en' ? 'Draft' : seciliDil === 'fr' ? 'Brouillon' : 'Taslak',
+                        alindi: seciliDil === 'en' ? 'Received' : seciliDil === 'fr' ? 'Reçue' : 'Alındı',
+                        hazirlaniyor: seciliDil === 'en' ? 'Preparing' : seciliDil === 'fr' ? 'En préparation' : 'Hazırlanıyor',
+                        hazir: seciliDil === 'en' ? 'Ready' : seciliDil === 'fr' ? 'Prête' : 'Hazır',
+                        teslim: seciliDil === 'en' ? 'Delivered' : seciliDil === 'fr' ? 'Livrée' : 'Teslim Edildi',
+                        iptal: seciliDil === 'en' ? 'Cancelled' : seciliDil === 'fr' ? 'Annulée' : 'İptal Edildi'
                       } as Record<string, string>)[siparis.durum] || siparis.durum}
                     </span>
                   </div>
@@ -1439,7 +1457,7 @@ function App() {
                               kalem.ad ||
                               `Ürün #${kalem.urunId ?? ''}`}
                           </span>
-                          <span>{kalem.adet} adet</span>
+                          <span>{kalem.adet} {seciliDil === 'en' ? 'pcs' : seciliDil === 'fr' ? 'article(s)' : 'adet'}</span>
                         </li>
                       ))}
                     </ul>
@@ -1447,8 +1465,8 @@ function App() {
 
                   <div className="siparis-gecmis-alt">
                     <strong>
-                      Toplam:{' '}
-                      {Number(siparis.toplamTutar ?? 0).toLocaleString('tr-TR', {
+                      {seciliDil === 'en' ? 'Total:' : seciliDil === 'fr' ? 'Total :' : 'Toplam:'}{' '}
+                      {Number(siparis.toplamTutar ?? 0).toLocaleString(seciliDil === 'tr' ? 'tr-TR' : seciliDil === 'fr' ? 'fr-FR' : 'en-GB', {
                         style: 'currency',
                         currency: 'TRY'
                       })}
@@ -1462,8 +1480,8 @@ function App() {
                         disabled={iptalEdilenSiparis !== null}
                       >
                         {iptalEdilenSiparis === siparis.id
-                          ? 'İptal ediliyor...'
-                          : 'Siparişi İptal Et'}
+                          ? (seciliDil === 'en' ? 'Cancelling...' : seciliDil === 'fr' ? 'Annulation...' : 'İptal ediliyor...')
+                          : (seciliDil === 'en' ? 'Cancel Order' : seciliDil === 'fr' ? 'Annuler la commande' : 'Siparişi İptal Et')}
                       </button>
                     )}
                   </div>
@@ -1471,9 +1489,18 @@ function App() {
               ))}
             </div>
           </section>
-        )}
-
-        <RezervasyonBolumu
+                </>
+              ) : (
+                <section className="siparis-gecmisi">
+                  <h2>{seciliDil === 'en' ? 'Customer account required' : seciliDil === 'fr' ? 'Compte client requis' : 'Müşteri hesabı gerekli'}</h2>
+                  <p>{seciliDil === 'en' ? 'Sign in with your customer account to view your orders.' : seciliDil === 'fr' ? 'Connectez-vous avec votre compte client pour voir vos commandes.' : 'Siparişlerinizi görmek için müşteri hesabınızla giriş yapın.'}</p>
+                  <button type="button" className="ana-butonu" onClick={() => { setKayitModu(false); setKimlikHata(''); setKimlikAcik(true) }}>{metin('girisYap')}</button>
+                </section>
+              )
+            }
+          />
+          <Route path="/rezervasyon" element={<>
+<RezervasyonBolumu
           dil={tercih.dil}
           oturumKullanicisi={oturumKullanicisi}
           girisIste={() => {
@@ -1482,16 +1509,25 @@ function App() {
             setKimlikAcik(true)
           }}
         />
-
-        {oturumKullanicisi?.rol === 'personel' && (
-          <>
-            <PersonelPaneli aktif={true} />
-            <PersonelMenuYonetimi dil={tercih.dil} />
-            <PersonelRezervasyonYonetimi />
-            <PersonelMasaYonetimi />
-          </>
-        )}
-
+          </>} />
+          <Route
+            path="/personel"
+            element={oturumKullanicisi?.rol === 'personel' ? <PersonelPaneli aktif={true} /> : <section className="siparis-gecmisi"><h2>Personel girişi gerekli</h2><p>Bu sayfayı görüntülemek için personel hesabıyla giriş yapın.</p><button type="button" className="ana-butonu" onClick={() => { setKayitModu(false); setKimlikHata(''); setKimlikAcik(true) }}>{metin('girisYap')}</button></section>}
+          />
+          <Route
+            path="/personel/menu"
+            element={oturumKullanicisi?.rol === 'personel' ? <PersonelMenuYonetimi dil={tercih.dil} /> : <section className="siparis-gecmisi"><h2>Personel girişi gerekli</h2><p>Bu sayfayı görüntülemek için personel hesabıyla giriş yapın.</p></section>}
+          />
+          <Route
+            path="/personel/rezervasyonlar"
+            element={oturumKullanicisi?.rol === 'personel' ? <PersonelRezervasyonYonetimi dil={tercih.dil} /> : <section className="siparis-gecmisi"><h2>Personel girişi gerekli</h2><p>Bu sayfayı görüntülemek için personel hesabıyla giriş yapın.</p></section>}
+          />
+          <Route
+            path="/personel/masalar"
+            element={oturumKullanicisi?.rol === 'personel' ? <PersonelMasaYonetimi /> : <section className="siparis-gecmisi"><h2>Personel girişi gerekli</h2><p>Bu sayfayı görüntülemek için personel hesabıyla giriş yapın.</p></section>}
+          />
+          <Route path="*" element={<section className="siparis-gecmisi"><h2>Sayfa bulunamadı</h2><Link to="/" className="ana-butonu">Ana sayfaya dön</Link></section>} />
+        </Routes>
       </main>
 
       <footer className="alt-bilgi">
@@ -1602,9 +1638,9 @@ function App() {
         </div>
       )}
 
-      <a className="sepet-kisayolu" href="#sepet">
+      <Link className="sepet-kisayolu" to="/menu">
         🛒 {metin('sepetim')} ({toplamAdet})
-      </a>
+      </Link>
     </div>
   )
 }

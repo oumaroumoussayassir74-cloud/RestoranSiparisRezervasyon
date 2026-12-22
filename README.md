@@ -2,7 +2,7 @@
 
 Web Programlama Dönem Projesi 3 kapsamında geliştirilen restoran sipariş ve masa rezervasyon uygulamasıdır.
 
-Uygulama; ziyaretçilerin menüyü görüntülemesini, müşterilerin sipariş vermesini ve masa rezervasyonu yapmasını, personelin ise ürünleri, siparişleri ve rezervasyonları yönetmesini sağlar.
+Uygulama; ziyaretçilerin menüyü görüntülemesini, müşterilerin sipariş vermesini ve masa rezervasyonu yapmasını, personelin ise menüyü, siparişleri, masaları, rezervasyonları ve günlük satış raporlarını yönetmesini sağlar.
 
 ## 1. Kullanılan Teknolojiler
 
@@ -125,7 +125,7 @@ python -m app.tohum
 
 Bu komut örnek müşteri ve personel hesaplarını, menü kategorilerini ve ürünleri oluşturur.
 
-Komut tekrar çalıştırıldığında mevcut kayıtları yeniden oluşturmadan kontrol eder.
+Komut tekrar çalıştırıldığında mevcut kullanıcı, kategori ve ürün kayıtlarını yeniden oluşturmaz. Mevcut hesapların şifrelerini değiştirmez.
 
 ## 6. Backend'in Çalıştırılması
 
@@ -155,7 +155,7 @@ http://127.0.0.1:8000/saglik
 
 ## 7. Frontend Kurulumu ve Çalıştırılması
 
-Yeni bir PowerShell terminali açın ve proje klasörünün içindeki istemci klasörüne geçin:
+Yeni bir PowerShell terminali açın ve istemci klasörüne geçin:
 
 ```powershell
 cd RestoranSiparisRezervasyon/istemci
@@ -188,14 +188,14 @@ Tohum verisi komutuyla oluşturulan örnek hesaplar:
 | Müşteri | `musteri_demo` | `Musteri12345` |
 | Personel | `personel_demo` | `Personel12345` |
 
-Not: Tohum komutu mevcut hesapların şifrelerini değiştirmez. Personel hesabı daha önce oluşturulduysa mevcut şifresi geçerlidir.
+**Not:** Tohum komutu mevcut hesapların şifrelerini değiştirmez. Hesap daha önce oluşturulmuşsa o hesabın mevcut şifresi geçerlidir.
 
 ## 9. Uygulama Özellikleri
 
 ### Ziyaretçi
 - Menü kategorilerini görüntüleme
 - Ürünleri, açıklamaları ve fiyatları görüntüleme
-- Stokta olmayan ürünleri ayırt etme
+- Satışta olmayan ürünleri ayırt etme
 
 ### Müşteri
 - Kayıt olma ve giriş yapma
@@ -210,16 +210,40 @@ Not: Tohum komutu mevcut hesapların şifrelerini değiştirmez. Personel hesab�
 ### Personel
 - Ürün ekleme ve düzenleme
 - Ürün fiyatlarını değiştirme
-- Ürün stok durumunu değiştirme
+- Ürünlerin satış durumunu değiştirme
 - Masa tanımlama
 - Aktif siparişleri görüntüleme
 - Sipariş durumlarını ilerletme
 - Günlük rezervasyonları görüntüleme
+- Günlük satış raporunu görüntüleme
 
 ### Dil desteği
 - Türkçe
 - English
 - Français
+
+### Sipariş durumları
+
+Siparişlerin durum geçişleri aşağıdaki sıraya göre gerçekleştirilir:
+
+```text
+alindi → hazirlaniyor → hazir → teslim
+   |
+   └──→ iptal
+```
+
+Müşteri yalnızca kendi siparişini, sipariş henüz `alindi` durumundayken iptal edebilir.
+
+### Rezervasyon saatleri
+
+Rezervasyon için kullanılabilen saat dilimleri:
+
+- 12:00
+- 13:30
+- 19:00
+- 20:30
+
+Aynı masa için aynı tarih ve saat diliminde birden fazla aktif rezervasyon oluşturulması engellenir.
 
 ## 10. Önemli API Uç Noktaları
 
@@ -232,7 +256,7 @@ Not: Tohum komutu mevcut hesapların şifrelerini değiştirmez. Personel hesab�
 | POST | `/kategoriler` | Kategori oluşturma |
 | POST | `/urunler` | Ürün oluşturma |
 | PUT | `/urunler/{urun_id}` | Ürün düzenleme |
-| PATCH | `/urunler/{urun_id}/mevcut` | Ürün stok durumu |
+| PATCH | `/urunler/{urun_id}/mevcut` | Ürün satış durumu |
 | POST | `/siparisler` | Taslak sipariş oluşturma |
 | POST | `/siparisler/{siparis_id}/kalemler` | Siparişe ürün ekleme |
 | POST | `/siparisler/{siparis_id}/onayla` | Siparişi onaylama |
@@ -244,6 +268,7 @@ Not: Tohum komutu mevcut hesapların şifrelerini değiştirmez. Personel hesab�
 | GET | `/rezervasyonlarim` | Müşterinin rezervasyonları |
 | GET | `/rezervasyonlar` | Günlük personel rezervasyonları |
 | PATCH | `/rezervasyonlar/{rezervasyon_id}/iptal` | Rezervasyon iptali |
+| GET | `/raporlar/gunluk-satis` | Günlük satış raporu |
 
 Yetki gerektiren işlemlerde JWT Bearer token kullanılır.
 
@@ -255,7 +280,7 @@ Yetki gerektiren işlemlerde JWT Bearer token kullanılır.
 
 ```powershell
 $env:PYTHONPATH = (Get-Location).Path
-pytest -q
+pytest -v
 ```
 
 ### Frontend TypeScript kontrolü
@@ -272,6 +297,11 @@ npx.cmd tsc --noEmit
 npm.cmd run build
 ```
 
+Son doğrulama sırasında:
+- Backend: 31 test başarılı.
+- TypeScript kontrolü: hata yok.
+- Frontend production build: başarılı.
+
 ## 12. Veritabanı
 
 Uygulama geliştirme aşamasında SQLite kullanır.
@@ -282,7 +312,11 @@ Veritabanı dosyası:
 sunucu/restoran.db
 ```
 
-Veritabanı dosyası Git deposuna eklenmez. İlk çalıştırmada uygulamanın veritabanı yapılandırmasına göre oluşturulur.
+Veritabanı dosyası Git deposuna eklenmez. İlk çalıştırmada veritabanı yapılandırmasına göre oluşturulur.
+
+Veritabanında kullanıcılar, kategoriler, ürünler, siparişler, sipariş kalemleri, masalar ve rezervasyonlar için tablolar bulunur.
+
+Aktif rezervasyonların aynı masa, tarih ve saat diliminde çakışmasını önlemek için veritabanı seviyesinde benzersiz kısmi indeks kullanılır.
 
 ## 13. Güvenlik
 
@@ -292,6 +326,7 @@ Veritabanı dosyası Git deposuna eklenmez. İlk çalıştırmada uygulamanın v
 - Müşteriler yalnızca kendi sipariş ve rezervasyon kayıtlarına erişebilir.
 - Personel işlemleri backend tarafında rol kontrolünden geçirilir.
 - Sipariş ve rezervasyon işlemlerinde sunucu tarafında doğrulama yapılır.
+- Sipariş fiyatları istemciden alınmak yerine sunucu tarafından veritabanından hesaplanır.
 - Gerçek gizli anahtar `.env` dosyasında tutulur.
 
 ## 14. Bilinen Geliştirme Ortamı Sınırları
