@@ -1,4 +1,3 @@
-
 from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -307,7 +306,29 @@ def aktif_siparisleri_getir(
     return list(veritabani.scalars(sorgu).all())
 
 
-# 7. E6 - PERSONEL İÇİN GÜNLÜK SATIŞ RAPORU
+# 7. PERSONELİN TAMAMLANAN VE İPTAL EDİLEN SİPARİŞLERİ
+@router.get(
+    "/siparisler/gecmis",
+    response_model=list[SiparisCevap]
+)
+def personel_siparis_gecmisi(
+    sayfa: int = Query(default=1, ge=1),
+    boyut: int = Query(default=10, ge=1, le=100),
+    veritabani: Session = Depends(veritabani_baglantisi),
+    kullanici=Depends(rol_gerekli("personel"))
+):
+    sorgu = (
+        select(Siparis)
+        .options(selectinload(Siparis.kalemler))
+        .where(Siparis.durum.in_(["teslim", "iptal"]))
+        .order_by(Siparis.olusturma_zamani.desc(), Siparis.id.desc())
+        .offset((sayfa - 1) * boyut)
+        .limit(boyut)
+    )
+    return list(veritabani.scalars(sorgu).all())
+
+
+# 8. E6 - PERSONEL İÇİN GÜNLÜK SATIŞ RAPORU
 @router.get(
     "/raporlar/gunluk-satis",
     response_model=GunlukSatisRaporu

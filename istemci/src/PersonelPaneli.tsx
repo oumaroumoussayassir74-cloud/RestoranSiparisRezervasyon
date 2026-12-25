@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react'
 
 const API_ADRESI = 'http://127.0.0.1:8000'
@@ -71,6 +70,9 @@ function bugununTarihi(): string {
 
 export default function PersonelPaneli({ aktif }: Props) {
   const [siparisler, setSiparisler] = useState<Siparis[]>([])
+  const [gecmisSiparisler, setGecmisSiparisler] = useState<Siparis[]>([])
+  const [gecmisYukleniyor, setGecmisYukleniyor] = useState(false)
+  const [gecmisHatasi, setGecmisHatasi] = useState('')
   const [yukleniyor, setYukleniyor] = useState(false)
   const [hata, setHata] = useState('')
   const [mesaj, setMesaj] = useState('')
@@ -139,6 +141,35 @@ export default function PersonelPaneli({ aktif }: Props) {
     }
   }, [])
 
+  const gecmisiYukle = useCallback(async () => {
+    const token = localStorage.getItem('restoranErisimToken')
+    if (!token) {
+      setGecmisHatasi('Oturum bilgisi bulunamadı. Lütfen yeniden giriş yapın.')
+      return
+    }
+    setGecmisYukleniyor(true)
+    try {
+      const cevap = await fetch(`${API_ADRESI}/siparisler/gecmis?boyut=100`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const veri = await cevap.json().catch(() => null)
+      if (!cevap.ok) {
+        throw new Error(typeof veri?.detail === 'string'
+          ? veri.detail : 'Sipariş geçmişi alınamadı.')
+      }
+      if (!Array.isArray(veri)) {
+        throw new Error('Sipariş geçmişi beklenen biçimde gelmedi.')
+      }
+      setGecmisSiparisler(veri)
+      setGecmisHatasi('')
+    } catch (hataNesnesi) {
+      setGecmisHatasi(hataNesnesi instanceof Error
+        ? hataNesnesi.message : 'Sipariş geçmişi alınamadı.')
+    } finally {
+      setGecmisYukleniyor(false)
+    }
+  }, [])
+
   // Raporu sadece kendisine verilen tarih için yükle.
   // Tarih seçme alanındaki değişiklik bu fonksiyonu tetiklemez.
   const raporuYukle = useCallback(async (tarih: string) => {
@@ -194,6 +225,7 @@ export default function PersonelPaneli({ aktif }: Props) {
     if (!aktif) return
 
     void siparisleriYukle()
+    void gecmisiYukle()
     void raporuYukle(bugununTarihi())
 
     const yenileme = window.setInterval(() => {
@@ -201,7 +233,7 @@ export default function PersonelPaneli({ aktif }: Props) {
     }, 15000)
 
     return () => window.clearInterval(yenileme)
-  }, [aktif, siparisleriYukle, raporuYukle])
+  }, [aktif, siparisleriYukle, gecmisiYukle, raporuYukle])
 
   async function durumGuncelle(siparis: Siparis) {
     const yeniDurum = sonrakiDurum[siparis.durum]
@@ -242,8 +274,9 @@ export default function PersonelPaneli({ aktif }: Props) {
 
       await siparisleriYukle(true)
 
-      // Sipariş teslim edilirse son görüntülenen raporu yenile.
+      // Teslim edilen siparişi geçmişe ekle ve raporu yenile.
       if (yeniDurum === 'teslim') {
+        await gecmisiYukle()
         const yenilenecekTarih = raporGosterilenTarih || bugununTarihi()
         await raporuYukle(yenilenecekTarih)
       }
@@ -262,9 +295,7 @@ export default function PersonelPaneli({ aktif }: Props) {
     (siparis) => ['alindi', 'hazirlaniyor', 'hazir'].includes(siparis.durum)
   )
 
-  const tamamlananSiparisler = siparisler.filter(
-    (siparis) => ['teslim', 'iptal'].includes(siparis.durum)
-  )
+  const tamamlananSiparisler = gecmisSiparisler
 
   function tarihGoster(tarih?: string) {
     if (!tarih) return 'Tarih bilgisi yok'
@@ -485,8 +516,14 @@ export default function PersonelPaneli({ aktif }: Props) {
 
       <div className="personel-tamamlanan">
         <h3>Tamamlanan ve İptal Edilen Siparişler</h3>
+        <button type="button" onClick={() => void gecmisiYukle()} disabled={gecmisYukleniyor}>
+          {gecmisYukleniyor ? 'Geçmiş yükleniyor...' : 'Geçmişi Yenile'}
+        </button>
+        {gecmisHatasi && <p className="personel-hata" role="alert">{gecmisHatasi}</p>}
 
-        {tamamlananSiparisler.length === 0 ? (
+        {gecmisYukleniyor && tamamlananSiparisler.length === 0 ? (
+          <p>Geçmiş yükleniyor...</p>
+        ) : !gecmisHatasi && tamamlananSiparisler.length === 0 ? (
           <p>Henüz tamamlanan veya iptal edilen sipariş yok.</p>
         ) : (
           <div className="personel-tamamlanan-listesi">
