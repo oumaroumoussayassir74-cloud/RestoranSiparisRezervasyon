@@ -54,6 +54,15 @@ RestoranSiparisRezervasyon/
 └── README.md
 ```
 
+## Projeyi GitHub'dan İndirme
+
+```powershell
+git clone https://github.com/oumaroumoussayassir74-cloud/RestoranSiparisRezervasyon.git
+cd RestoranSiparisRezervasyon
+```
+
+Daha sonra backend ve frontend kurulum adımlarını takip edebilirsiniz.
+
 ## 3. Gereksinimler
 
 Projeyi çalıştırmadan önce aşağıdaki yazılımların kurulu olması gerekir:
@@ -208,12 +217,16 @@ Tohum verisi komutuyla oluşturulan örnek hesaplar:
 - Kendi rezervasyonlarını görüntüleme ve iptal etme
 
 ### Personel
+
 - Ürün ekleme ve düzenleme
 - Ürün fiyatlarını değiştirme
 - Ürünlerin satış durumunu değiştirme
 - Masa tanımlama
 - Aktif siparişleri görüntüleme
 - Sipariş durumlarını ilerletme
+- Tamamlanan siparişlerin geçmişini görüntüleme
+- Teslim edilen siparişleri görüntüleme
+- İptal edilen siparişleri görüntüleme
 - Günlük rezervasyonları görüntüleme
 - Günlük satış raporunu görüntüleme
 
@@ -263,6 +276,7 @@ Aynı masa için aynı tarih ve saat diliminde birden fazla aktif rezervasyon ol
 | PATCH | `/siparisler/{siparis_id}/durum` | Sipariş durumunu değiştirme |
 | GET | `/siparislerim` | Müşterinin siparişleri |
 | GET | `/siparisler` | Personel sipariş listesi |
+| GET | `/siparisler/gecmis` | Personel tamamlanan sipariş geçmişi |
 | POST | `/masalar` | Masa oluşturma |
 | POST | `/rezervasyonlar` | Rezervasyon oluşturma |
 | GET | `/rezervasyonlarim` | Müşterinin rezervasyonları |
@@ -297,10 +311,18 @@ npx.cmd tsc --noEmit
 npm.cmd run build
 ```
 
-Son doğrulama sırasında:
-- Backend: 31 test başarılı.
-- TypeScript kontrolü: hata yok.
-- Frontend production build: başarılı.
+Son doğrulama sonuçları:
+
+| Kontrol | Sonuç |
+|---|---|
+| Backend otomatik testleri | 31/31 başarılı |
+| TypeScript kontrolü | Başarılı |
+| Frontend production build | Başarılı |
+| Personel sipariş geçmişi API testi | Başarılı |
+| Rezervasyon saat dilimi düzeltmesi | Doğrulandı |
+
+Son kontrollerde backend testleri yaklaşık 32,88 saniyede,
+frontend production build işlemi yaklaşık 559 ms'de tamamlanmıştır.
 
 ## 12. Veritabanı
 
@@ -336,3 +358,15 @@ Proje geliştirme ve test aşamasında yerel bilgisayarda çalışacak şekilde 
 ## 15. Yapay Zekâ Kullanımı
 
 Projenin geliştirme sürecinde ChatGPT'den teknik konuları açıklama, hata ayıklama, kod inceleme ve dokümantasyon hazırlama konularında destek alınmıştır. Projenin kodları ve çalışma sonuçları geliştirici tarafından incelenip test edilmiştir.
+
+## 16. Geliştirici
+
+- **Ad Soyad:** Yassir Oumarou Moussa
+- **Proje:** Restoran Sipariş ve Masa Rezervasyonu
+- **Ders:** Web Programlama
+- **Proje türü:** Dönem Projesi 3
+- **Yıl:** 2026
+
+### GitHub Deposu
+
+[RestoranSiparisRezervasyon](https://github.com/oumaroumoussayassir74-cloud/RestoranSiparisRezervasyon)
